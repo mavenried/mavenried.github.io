@@ -1,4 +1,16 @@
 [book]
-title = "Notes"
+title = "S6CSC Notes"
 authors = ["Joseph Chacko"]
 language = "en"
+
+[preprocessor]
+
+[preprocessor.mermaid]
+command = "mdbook-mermaid"
+
+[output]
+
+[output.html]
+additional-css = ["theme/custom.css"]
+additional-js = ["mermaid.min.js", "mermaid-init.js"]
+mathjax-support = true
