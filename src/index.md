@@ -1,6 +1,10 @@
-# Index
+<div align="center">
+<p class="big-heading"><b> INDEX </b></p>
+</div>
 
 ---
+
+<br>
 
 | Course        | Name                                    |
 | ------------- | --------------------------------------- |

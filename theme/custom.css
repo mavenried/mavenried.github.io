@@ -1,14 +1,14 @@
 @import url("https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400..700;1,400..700&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap");
 :root {
-    --font-body: "Google Sans", sans-serif !important;
-    --font-sidebar: "Arimo", sans-serif !important;
-    --mono-font: "JetBrains Mono", monospace !important;
+  --font-body: "Google Sans", sans-serif !important;
+  --font-sidebar: "JetBrains Mono", sans-serif !important;
+  --mono-font: "JetBrains Mono", monospace !important;
 }
 
 /* Main page content */
 html,
 body {
-    font-family: var(--font-body) !important;
+  font-family: var(--font-body) !important;
 }
 
 /* Summary / Table of Contents sidebar */
@@ -17,26 +17,41 @@ body {
 .chapter,
 .chapter li,
 .chapter li a {
-    font-family: var(--font-sidebar) !important;
+  font-family: var(--font-sidebar) !important;
 }
 
 /* Code blocks and inline code */
 code,
 pre,
 .hljs {
-    font-family: var(--mono-font) !important;
+  font-family: var(--mono-font) !important;
 }
 
-/* Full-width tables */
 .content main table {
-    width: 100% !important;
-    display: table !important;
-    border-collapse: collapse;
+  width: 100% !important;
+  display: table !important;
+  border-collapse: collapse;
+}
+
+/* TikZ SVGs inherit mdBook's foreground color, which changes with the theme. */
+.content main [style*="margin:1em 0"] svg {
+  color: var(--fg);
 }
 
 .smol-heading {
-    font-size: 18pt;
+  font-size: 18pt;
 }
 .big-heading {
-    font-size: 22pt;
+  font-size: 22pt;
+}
+
+.formulabox {
+  padding: 10px;
+  background-color: #00000033;
+}
+.questionbox {
+  padding: 10px;
+  border: 5px solid #66666633;
+  border-radius: 10px;
+  background-color: #00000033;
 }

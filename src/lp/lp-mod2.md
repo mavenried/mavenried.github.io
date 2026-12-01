@@ -5,8 +5,6 @@
 
 ---
 
-<br>
-
 ## What is a Compiler?
 
 - A Compiler is a system software
@@ -48,9 +46,107 @@ Compilation Process
 
 ## Compilation Phases
 
-| Analysis             | Synthesis         |
-| -------------------- | ----------------- |
-| Lexical Analysis     | Code Optimization |
-| Syntax Analysis      | Target CodeGen    |
-| Semantic Analysis    |                   |
-| Intermediate CodeGen |                   |
+<div align="center">
+
+```mermaid
+flowchart TD
+   A[Compilation Phases]
+
+   A --- D([Lexical Analysis])
+   D --- |tokens|E([Syntax Analysis])
+   E --- |"parse tree (syntactically correct)"|F([Semantic Analysis])
+   F --- |Semantically correct parse tree|G([Intermediate CodeGen])
+   G --- |Intermediate Code| H([Code Optimization])
+   H --- |Optimized Intermediate Code| I([Target CodeGen])
+
+```
+
+</div>
+
+### Terminology
+
+| Term    | Definition                                                                          |
+| ------- | ----------------------------------------------------------------------------------- |
+| Token   | A sequence of characters with a particular meaning. <br> eg. keyword, identifier    |
+| Pattern | Rules to identify tokens, represented using regex.<br> eg.\\(\qquad l(l \| d)^\*\\) |
+| Lexeme  | Sequence of characters in the source program matched by the pattern.                |
+
+<br>
+<div class="questionbox">
+
+Given the statement `a = b + c * 10`, <br>
+
+### a) Lexical Analysis: `a`, `b`, `c`, `10`, `*`, `=`, `+`
+
+-> Scanning.
+-> Read character by character.
+-> Outputs tokens.
+
+<div align="center">
+
+```mermaid
+flowchart LR
+A[comparison] --- B[character]
+A --- C[pattern]
+B --- D[lexeme]
+C --- D
+```
+
+</div>
+
+| Token                   | Pattern            | Lexeme   |
+| ----------------------- | ------------------ | -------- |
+| Identifier              | \\(l(l \| d)^\*\\) | \\(a\\)  |
+| Assignment operator     | \\(=\\)            | \\(=\\)  |
+| Identifier              | \\(l(l \| d)^\*\\) | \\(b\\)  |
+| Addition operator       | \\(+\\)            | \\(+\\)  |
+| Identifier              | \\(l(l \| d)^\*\\) | \\(c\\)  |
+| Multiplication operator | \\(\*\\)           | \\(\*\\) |
+| Number                  | \\(d^+\\)          | \\(10\\) |
+| Special Symbol          | \\(;\\)            | \\(;\\)  |
+
+<br>
+
+---
+
+### b) Syntax Analysis <br>
+
+input: Tokens : \\(\text{id}\_1 = \text{id}\_2 + \text{id}\_3 \* \text{num}\\) <br>
+output: Syntactically correct parse tree <br>
+
+#### CFG: \\(S \rightarrow \text{id} = E;\\) \\(E \rightarrow E + E | E \* E | \text{id} | \text{num}\\)
+
+<div align="center">
+
+```mermaid
+flowchart TD
+S(S) --- ID1("id(a)")
+ S --- EQUAL(=)
+ S --- E1(E)
+ S --- SC(;)
+
+ E1 --- E2(E)
+ E1 --- ADD("\+")
+ E1 --- E3(E)
+
+ E2 --- ID2("id(b)")
+
+ E3 --- E4(E)
+ E3 --- MUL("\*")
+ E3 --- E5(E)
+
+ E4 --- ID3("id(c)")
+
+ E5 --- NUM(10)
+
+
+```
+
+</div>
+
+### c) Semantic Analysis
+
+input: syntactically correct parse tree <br>
+output: semantically correct parse tree
+
+</div>

@@ -8,6 +8,9 @@ language = "en"
 [preprocessor.mermaid]
 command = "mdbook-mermaid"
 
+[preprocessor.tikz]
+command = "mdbook-tikz"
+
 [output]
 
 [output.html]
