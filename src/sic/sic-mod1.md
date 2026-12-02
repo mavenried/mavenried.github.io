@@ -21,7 +21,7 @@ For example, dividing \\(23\\) by \\(5\\) gives quotient \\(4\\) and remainder \
 
 For positive \\(a\\) and \\(d\\), integer division computes the quotient and remainder directly:
 
-```text
+```py
 Divide(a, d):
   q = floor(a / d)
   r = a - d * q
@@ -48,11 +48,11 @@ The greatest common divisor (GCD) of two integers is their largest positive comm
 
 The process follows this chain until the remainder is zero; the last nonzero remainder is the GCD:
 
-```text
+```py
 (a, b) → (b, r₁) → (r₁, r₂) → … → (gcd, 0)
 ```
 
-```text
+```py
 Euclid(a, b):
   while b != 0:
     (a, b) = (b, a mod b)
@@ -86,7 +86,7 @@ If \\(\gcd(a,n)=1\\), then \\(ax\equiv1\pmod n\\), so \\(x\\) is the inverse of 
 
 The iterative version tracks the coefficients of both inputs as the remainders are updated:
 
-```text
+```py
 ExtendedEuclid(a, b):
   old_r = a; r = b
   old_x = 1; x = 0
@@ -113,6 +113,45 @@ Thus \\(3(26)\equiv1\pmod7\\), so the inverse is \\(3\\).
 
 </div>
 
+### Table Method of Solving
+
+Start with the larger number in \\(A_3\\) and the smaller number in \\(B_3\\). The columns \\(A_1,A_2\\) record how \\(A_3\\) is made from the two starting numbers; \\(B_1,B_2\\) do the same for \\(B_3\\):
+
+\\[A_3=A_1a+A_2b,\qquad B_3=B_1a+B_2b\\]
+
+For each row, divide \\(A_3\\) by \\(B_3\\) and put the quotient in \\(Q\\). The next row moves the old \\(B\\) values into \\(A\\), then calculates the new \\(B\\) values by subtracting \\(Q\\) times the old \\(B\\) values from the old \\(A\\) values. This applies the same subtraction to the numbers and to their coefficients. Repeat until \\(B_3=0\\); the last nonzero value of \\(A_3\\) is the GCD.
+
+<div class="questionbox">
+<!-- Preserve during rewrites -->
+
+**Question:** \\(\text{GCD}(30, 18)\\)
+
+| \\(Q\\) | \\(A_1\\) | \\(A_2\\) | \\(A_3\\) | \\(B_1\\) | \\(B_2\\) | \\(B_3\\) |
+| ------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| \\(-\\) | \\(1\\)   | \\(0\\)   | \\(30\\)  | \\(0\\)   | \\(1\\)   | \\(18\\)  |
+| \\(1\\) | \\(0\\)   | \\(1\\)   | \\(18\\)  | \\(1\\)   | \\(-1\\)  | \\(12\\)  |
+| \\(1\\) | \\(1\\)   | \\(-1\\)  | \\(12\\)  | \\(-1\\)  | \\(2\\)   | \\(6\\)   |
+| \\(2\\) | \\(-1\\)  | \\(2\\)   | \\(6\\)   | \\(3\\)   | \\(-5\\)  | \\(0\\)   |
+
+**The final answer is \\(\text{GCD}(6, 0)\\) which is \\(6\\).**
+
+</div>
+<div class="questionbox">
+
+**Question:** \\(\text{GCD}(294, 756)\\)
+
+| \\(Q\\) | \\(A_1\\) | \\(A_2\\) | \\(A_3\\) | \\(B_1\\) | \\(B_2\\) | \\(B_3\\) |
+| ------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| \\(-\\) | \\(1\\)   | \\(0\\)   | \\(756\\) | \\(0\\)   | \\(1\\)   | \\(294\\) |
+| \\(2\\) | \\(0\\)   | \\(1\\)   | \\(294\\) | \\(1\\)   | \\(-2\\)  | \\(168\\) |
+| \\(1\\) | \\(1\\)   | \\(-2\\)  | \\(168\\) | \\(-1\\)  | \\(3\\)   | \\(126\\) |
+| \\(1\\) | \\(-1\\)  | \\(3\\)   | \\(126\\) | \\(2\\)   | \\(-5\\)  | \\(42\\)  |
+| \\(3\\) | \\(2\\)   | \\(-5\\)  | \\(42\\)  | \\(-7\\)  | \\(18\\)  | \\(0\\)   |
+
+**The final answer is \\(\text{GCD}(42, 0)\\) which is \\(42\\).**
+
+</div>
+
 ## Modular Arithmetic
 
 Two integers are congruent modulo \\(n\\) when they have the same remainder after division by \\(n\\). Equivalently, their difference is divisible by \\(n\\). We usually choose a remainder from \\(0\\) to \\(n-1\\).
@@ -130,7 +169,7 @@ These rules let us reduce numbers during a calculation rather than waiting until
 
 Repeated squaring computes powers modulo \\(n\\) efficiently, using only logarithmically many multiplications:
 
-```text
+```py
 ModularPower(a, e, n):
   result = 1
   a = a mod n
@@ -220,7 +259,7 @@ If \\(n\\) is composite, then \\(n=ab\\) for some \\(a\le\sqrt n\\) and \\(b\le\
 
 </div>
 
-```text
+```python
 IsPrime(n):
   if n < 2: return false
   d = 2
@@ -250,7 +289,7 @@ If \\(\gcd(m_i,m_j)=1\\) for \\(i\ne j\\), then the system \\(x\equiv a_i\pmod{m
 
 For small moduli, a simple search can find the solution. More efficient CRT algorithms use modular inverses.
 
-```text
+```py
 FindCRT(a, m, b, n):
   x = a
   while x mod n != b:
@@ -296,7 +335,7 @@ A discrete logarithm reverses modular exponentiation. Given a base \\(g\\), a mo
 
 For small examples, test successive powers until the target remainder appears:
 
-```text
+```py
 DiscreteLogBruteForce(g, y, p):
   value = 1
   for x = 0, 1, 2, ...:

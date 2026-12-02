@@ -1,0 +1,274 @@
+<div align="center">
+<p class="smol-heading"> MACHINE LEARNING: MODULE 1 </p>
+<p class="big-heading"><b> Introduction to Machine Learning </b></p>
+</div>
+
+---
+
+## 1. What is machine learning?
+
+Machine learning (ML) is the study of methods that let a computer improve at a task by learning patterns from data, rather than by following a complete list of hand-written rules. A learning algorithm uses examples to construct a **model**. The model can then make predictions or decisions about new examples.
+
+For example, a spam filter learns from messages labeled _spam_ and _not spam_. It uses patterns in those messages to classify a message it has not seen before.
+
+The central pieces are:
+
+- **Data / examples:** observations available for learning, often written as rows in a dataset.
+- **Features:** the measured properties of an example, such as message length or word counts.
+- **Target / label:** the value to predict, when one is supplied.
+- **Model:** a parameterized rule that maps features to a prediction.
+- **Learning algorithm:** the procedure that chooses model parameters using data.
+
+```mermaid
+flowchart LR
+    D[Examples and features] --> A[Learning algorithm]
+    A --> M[Trained model]
+    X[New example] --> M
+    M --> Y[Prediction or decision]
+```
+
+The goal is not simply to memorize the training examples. A useful model captures patterns that also hold for **unseen data**.
+
+## 2. Learning paradigms
+
+### Supervised learning
+
+In supervised learning, each training example contains input features and a desired target. The model learns a mapping from inputs to targets.
+
+- **Classification** predicts a category, such as whether a transaction is fraudulent.
+- **Regression** predicts a numerical value, such as a house price.
+
+The available labeled examples are used to fit the model, and its predictions are compared with known targets using a loss or error measure.
+
+### Unsupervised learning
+
+Unsupervised learning works with data that has no supplied target labels. The aim is to find structure in the inputs. Common tasks include **clustering** similar observations, finding compact representations, and detecting unusual examples.
+
+### Semi-supervised learning
+
+Semi-supervised learning combines a small labeled dataset with a larger unlabeled dataset. It is useful when obtaining labels requires time, money, or expert review, but raw examples are plentiful. The unlabeled data can help reveal the structure of the input distribution; it does not replace the need to check that the resulting model is useful for the target task.
+
+### Reinforcement learning
+
+In reinforcement learning, an **agent** interacts with an environment. It observes a state, chooses an action, and receives a reward (or penalty). The agent aims to learn a policy for choosing actions that yields high cumulative reward over time. Unlike ordinary supervised learning, feedback may be delayed: an action can affect rewards received much later.
+
+```mermaid
+flowchart LR
+    A[Agent] -->|action| E[Environment]
+    E -->|state and reward| A
+```
+
+| Paradigm        | Training signal                         | Typical objective                         |
+| --------------- | --------------------------------------- | ----------------------------------------- |
+| Supervised      | Labeled input–target pairs              | Predict targets accurately                |
+| Unsupervised    | Inputs without target labels            | Find useful structure or representations  |
+| Semi-supervised | A few labels plus many unlabeled inputs | Improve a target task with limited labels |
+| Reinforcement   | Rewards from interaction                | Choose actions for high cumulative reward |
+
+## 3. Structured and unstructured data
+
+**Structured data** has a regular schema: each record has named fields and a consistent representation. A spreadsheet of customers with columns for age, location, and purchase count is one example. Tables are convenient for many classical ML methods because each row can be represented as a feature vector.
+
+**Unstructured data** does not naturally fit a fixed table of fields. Text, images, audio, and video are common examples. Such data usually needs to be represented as numerical features before a model can use it. For example, text might be represented by word counts or learned embeddings; an image can be represented by pixel values or learned visual features.
+
+The distinction is about representation, not usefulness: both kinds of data can support ML, and preprocessing choices affect what patterns a model can learn.
+
+## 4. Data preprocessing
+
+Data preprocessing turns collected data into a consistent form for modeling. It should be treated as part of the modeling process: errors or information leakage here can make reported performance misleading.
+
+### Handling missing data
+
+First determine why values are missing and how much is missing. Possible approaches include:
+
+- Remove rows or columns when the amount of missing data is small and removal is justified.
+- Fill a numerical feature with a statistic such as the median, or a categorical feature with a designated “unknown” category.
+- Add a missingness indicator when the fact that a value is absent may itself be informative.
+- Use a method designed to handle missing values directly.
+
+Choose an approach using the training data and apply the same transformation to validation and test data. Imputation based on the full dataset can leak information from held-out examples into training.
+
+### Cleaning data
+
+Cleaning checks that values are valid and consistent. Typical tasks include correcting data types and units, resolving duplicate records, standardizing category spelling, checking impossible values, and investigating outliers. An unusual observation should not be deleted automatically: it may be a data error, or it may be a rare but important case.
+
+### Feature scaling
+
+Features measured on very different scales can affect some algorithms disproportionately. **Standardization** commonly transforms a feature \\x\\) using its training mean \\(\mu\\) and standard deviation \\(\sigma\\):
+
+\\[
+z = \frac{x-\mu}{\sigma}.
+\\]
+
+**Min–max scaling** maps values into a chosen interval, often \\([0,1]\\). Scaling is especially relevant for distance-based methods and optimization methods that are sensitive to feature magnitude. Fit scaling parameters on the training split only, then reuse them for validation, test, and future data.
+
+### A safe preprocessing workflow
+
+```mermaid
+flowchart TD
+    R[Raw data] --> S[Split into train, validation, and test]
+    S --> F[Fit preprocessing on training data]
+    F --> T[Transform training data]
+    F --> V[Transform validation data]
+    F --> Q[Transform test data]
+    T --> L[Fit model]
+    L --> C[Choose model using validation results]
+    C --> E[Final evaluation on test data]
+```
+
+Keep related observations together when splitting (for example, all records from one person or later time period) if a random row split would let nearly identical examples appear in both training and evaluation data.
+
+## 5. Dimensionality reduction and PCA
+
+A dataset with many features can be costly to model, difficult to visualize, or contain redundant measurements. **Dimensionality reduction** represents the data using fewer variables while aiming to preserve useful information.
+
+**Principal Component Analysis (PCA)** is a linear, unsupervised method. It finds orthogonal directions (principal components) that capture as much variance in the data as possible. The first component captures the greatest variance; each later component captures the greatest remaining variance subject to being perpendicular to earlier components.
+
+In outline, PCA:
+
+1. Centers the features (and often scales them when their units differ substantially).
+2. Finds directions of high variance, using the covariance matrix or an equivalent decomposition such as SVD.
+3. Keeps the first \\(k\\) directions and projects each example onto them.
+
+```mermaid
+flowchart LR
+    X[Original features] --> C[Center and optionally scale]
+    C --> P[Find principal components]
+    P --> K[Keep first k components]
+    K --> Z[Lower-dimensional representation]
+```
+
+PCA can reduce redundancy and support visualization, but it does not use class labels and therefore does not guarantee that the retained directions are best for prediction. Components can also be harder to interpret than the original features. Fit PCA on training data only to avoid leakage.
+
+## 6. Basics of parameter estimation
+
+A model often has parameters \\(\theta\\) that control its behavior. For a line, the slope and intercept are parameters. **Parameter estimation** chooses values for these parameters based on observed data.
+
+### Likelihood and maximum likelihood estimation
+
+Suppose the data \\(D\\) is modeled by a probability distribution with parameters \\(\theta\\). The likelihood \\(L(\theta;D)=P(D\mid\theta)\\) measures how compatible the observed data is with a proposed parameter value. Once the data is observed, likelihood is viewed as a function of \\(\theta\\); it is not a probability distribution over parameter values. Maximum likelihood estimation (MLE) chooses the parameters that make the observed data most likely:
+
+\\[
+\hat{\theta}_{\text{MLE}} = \arg\max_{\theta} P(D\mid\theta).
+\\]
+
+Because products of probabilities can be numerically awkward, models are often fit by maximizing the **log-likelihood**, which has the same maximizer. For a simple coin, if \\(h\\) heads occur in \\(n\\) flips, the MLE of the probability of heads is \\(h/n\\).
+
+### Bayesian estimation and MAP
+
+Bayesian estimation combines the likelihood with a prior belief about plausible parameter values. Bayes’ theorem gives the posterior distribution:
+
+\\[
+P(\theta\mid D) = \frac{P(D\mid\theta)P(\theta)}{P(D)}.
+\\]
+
+Here \\(P(\theta)\\) is the **prior**, \\(P(D\mid\theta)\\) the likelihood, and \\(P(\theta\mid D)\\) the **posterior** after observing data. Maximum a posteriori (MAP) estimation selects the parameter value with the largest posterior probability:
+
+\\[
+\hat{\theta}_{\text{MAP}} = \arg\max_{\theta} P(D\mid\theta)P(\theta).
+\\]
+
+The prior can favor simpler or more plausible parameters. With a uniform prior over the parameter values being considered, MAP and MLE coincide; with other priors, MAP can be viewed as likelihood fitting with a regularizing preference. For example, if a prior favors smaller regression weights, MAP estimation tends to avoid unnecessarily large weights when the data provides little evidence for them.
+
+```mermaid
+flowchart LR
+    P[Prior: plausible parameters] --> B[Bayes' theorem]
+    D[Observed data / likelihood] --> B
+    B --> O[Posterior: updated parameter beliefs]
+    O --> M[MAP: parameter at posterior maximum]
+```
+
+## 7. Bayesian formulation: Naive Bayes
+
+Naive Bayes is a family of probabilistic classifiers based on Bayes’ theorem. For a feature vector \\(x\\) and class \\(c\\), the classifier estimates:
+
+\\[
+P(c\mid x) \propto P(x\mid c)P(c).
+\\]
+
+The “naive” assumption is that features are conditionally independent given the class. Under that assumption,
+
+\\[
+P(x\mid c) = \prod\_{j=1}^{d} P(x_j\mid c),
+\\]
+
+and the predicted class is usually the one with the greatest posterior probability. This assumption is often unrealistic, but the method can still work well, is fast to train, and is a useful baseline. Common variants use different feature likelihoods: Gaussian Naive Bayes for continuous features, and Multinomial or Bernoulli Naive Bayes for count or binary features.
+
+For text classification, a simple Multinomial Naive Bayes model estimates how often each word occurs in each class. Smoothing (such as Laplace smoothing) prevents an unseen word from forcing a class probability to zero.
+
+## 8. Regression
+
+Regression predicts a numerical target. In **simple linear regression**, one input feature \\(x\\) is used to predict a target \\(y\\):
+
+\\[
+\hat{y} = w x + b,
+\\]
+
+where \\(w\\) is the slope, \\(b\\) is the intercept, and \\(\hat{y}\\) is the prediction. Multiple linear regression uses a weighted sum of several features:
+
+\\[
+\hat{y} = \mathbf{w}^{\mathsf T}\mathbf{x}+b.
+\\]
+
+Parameters are commonly selected to minimize a loss. Mean squared error (MSE), for \\(n\\) examples, is
+
+\\[
+\operatorname{MSE} = \frac{1}{n}\sum\_{i=1}^{n}(y_i-\hat{y}\_i)^2.
+\\]
+
+Squaring penalizes large errors more heavily. Linear regression is interpretable and useful as a baseline, but its assumptions and residual patterns should be examined; a straight-line relationship may not describe the data well.
+
+## 9. Logistic regression
+
+Despite its name, **logistic regression** is commonly used for classification. For binary classification, it first forms a linear score \\(z=\mathbf{w}^{\mathsf T}\mathbf{x}+b\\), then maps that score to a probability with the sigmoid function:
+
+\\[
+\sigma(z)=\frac{1}{1+e^{-z}}, \qquad P(y=1\mid\mathbf{x})=\sigma(z).
+\\]
+
+A threshold (often 0.5, but chosen to suit the task) converts the probability to a class decision. The model is linear in its decision boundary, though feature transformations can make the boundary more flexible. Logistic regression is trained with a classification loss such as binary cross-entropy, rather than squared error for a continuous target.
+
+## 10. Training, validation, and testing
+
+The **training set** is used to fit model parameters. A separate **validation set** helps compare models, tune hyperparameters (settings chosen outside the parameter-fitting process), and make choices such as a classification threshold. The **test set** is held back until those choices are complete and gives a final estimate of performance on unseen data.
+
+```mermaid
+flowchart LR
+    D[Available labeled data] --> S[Split data]
+    S --> TR[Training set: fit parameters]
+    S --> VA[Validation set: select model and settings]
+    S --> TE[Test set: final evaluation]
+    TR --> M[Candidate model]
+    VA --> M
+    M --> TE
+```
+
+Repeatedly using the test set to make decisions leaks information from it into the modeling process and makes its score less trustworthy. When data is limited, **cross-validation** rotates which portion is held out for validation, while keeping a final test set when an unbiased final estimate is needed. Use a split strategy that matches how the model will be used: for example, evaluate on later dates when predicting the future, or keep all records from one person in the same split.
+
+### Measuring performance
+
+Choose a metric that matches the task and the cost of different errors. For regression, common metrics include mean absolute error (MAE), the average absolute prediction error, and MSE, which gives larger errors extra weight. For classification, **accuracy** is the fraction of predictions that are correct, but it can hide poor performance on a rare class. **Precision** asks what fraction of predicted positives are truly positive; **recall** asks what fraction of actual positives were found. For example, a screening system may prioritize recall, while a system that triggers costly investigations may also need high precision.
+
+## 11. Overfitting and underfitting
+
+**Underfitting** occurs when a model is too simple, or insufficiently trained, to capture important patterns. It performs poorly on both training and unseen data. **Overfitting** occurs when a model fits training details, including noise, so closely that its performance drops on new examples.
+
+```mermaid
+flowchart LR
+    U[Too simple: underfitting] --> G[Appropriate complexity: generalizes]
+    G --> O[Too complex: overfitting]
+```
+
+Ways to reduce overfitting include collecting more representative data, limiting model complexity, using regularization, selecting features carefully, and stopping training based on validation performance. The aim is not the lowest possible training error; it is reliable performance on examples the model did not train on.
+
+## Key terms at a glance
+
+| Term           | Meaning                                                                     |
+| -------------- | --------------------------------------------------------------------------- |
+| Feature        | An input variable describing an example                                     |
+| Target / label | The value or category the model is asked to predict                         |
+| MLE            | Parameter estimate maximizing the data likelihood                           |
+| MAP            | Parameter estimate maximizing the posterior, combining likelihood and prior |
+| PCA            | Unsupervised linear projection onto high-variance directions                |
+| Overfitting    | Good fit to training data but weak performance on new data                  |
+| Generalization | How well a learned pattern works on unseen examples                         |

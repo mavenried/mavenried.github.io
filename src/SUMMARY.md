@@ -36,3 +36,10 @@
   - [MODULE 3](./ml/ml-mod3.md)
   - [MODULE 4](./ml/ml-mod4.md)
   - [MODULE 5](./ml/ml-mod5.md)
+
+- [UNIVERSAL HUMAN VALUES](./uhv/index.md)
+  - [MODULE 1](./uhv/uhv-mod1.md)
+  - [MODULE 2](./uhv/uhv-mod2.md)
+  - [MODULE 3](./uhv/uhv-mod3.md)
+  - [MODULE 4](./uhv/uhv-mod4.md)
+  - [MODULE 5](./uhv/uhv-mod5.md)
