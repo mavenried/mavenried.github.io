@@ -150,3 +150,56 @@ input: syntactically correct parse tree <br>
 output: semantically correct parse tree
 
 </div>
+
+SNIP
+
+## 3. Left Factoring
+
+Consider the production, \\[A \rightarrow \alpha\beta_1 |\alpha\beta_2 \dots \alpha\beta_n| \gamma\\]
+Here, we can fix alpha, and add another NT to handle the rest.
+\\[A \rightarrow \alpha A' | \gamma \\]
+\\[A' \rightarrow \beta_1|\beta_2|\beta_3 \dots \\]
+
+<div class="questionbox">
+
+### 1. Left factor the given grammar
+
+\\(S \rightarrow iEtS|iEtSeS|a\\) <br>
+\\(E \rightarrow b \\)
+
+### Answer 1
+
+\\(S \rightarrow iEtSS' | a \\) <br>
+\\(S' \rightarrow \epsilon | eS \\) <br>
+\\(E \rightarrow b\\) <br>
+
+### 2. Left factor the given grammar
+
+\\(A \rightarrow aAB|aBc|aAc\\)
+
+### Answer 2
+
+\\(A \rightarrow aA'\\) <br>
+\\(A' \rightarrow AA''|Bc \\) <br>
+\\(A'' \rightarrow B|c \\) <br>
+</div>
+
+## Top Down Parser
+
+- find the leftmost derivation for the input.
+- construct a parse tree.
+- <u>input</u> to the parser are:
+  - string
+  - grammar
+
+## Recursive Descent Parser (RD parser)
+
+- considers a set of recursive procedures.
+
+SNIP
+
+### FOLLOW()
+
+1. Place `$` in FOLLOW(\\(S\\)), where \\(S\\) is the start symbol and \\(\$\\) is the right end marker.
+2. If there is a production \\(A \rightarrow \alpha B\beta\\), then everything in FIRST(\\(\beta\\)) except for \\(\epsilon\\) is in FOLLOW(\\(B\\)).
+3. If there is a production \\(A \rightarrow \alpha B\\) or a production \\(A \rightarrow \alpha \beta B\\) where FIRST(\\(\beta\\)) contains \\(\epsilon\\), then everything in FOLLOW(\\(A\\)) is in FOLLOW(\\(\beta\\))

@@ -159,7 +159,7 @@ DFS usually needs less memory than BFS. However, it can follow a very deep or in
 
 UCS expands the frontier node with the **lowest path cost so far**, usually maintained in a priority queue. It is useful when actions have different costs. With positive step costs, UCS is complete and finds a least-cost solution. It can use substantial time and memory when many low-cost paths exist.
 
-```text
+```py
 UNIFORM_COST_SEARCH(start, goal):
     frontier ← priority queue containing (cost=0, start)
     best_cost[start] ← 0
@@ -167,7 +167,7 @@ UNIFORM_COST_SEARCH(start, goal):
     while frontier is not empty:
         (cost, node) ← frontier.remove_min()
         if cost > best_cost[node]:
-            continue                    // ignore outdated entry
+            continue                    # ignore outdated entry
         if goal_test(node):
             return reconstruct_path(parent, node), cost
         for each (successor, step_cost) from node:
